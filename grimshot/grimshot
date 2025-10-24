@@ -23,12 +23,18 @@ CURSOR=
 WAIT=no
 
 getTargetDirectory() {
-  if [ -z "${XDG_SCREENSHOTS_DIR+set}${XDG_PICTURES_DIR+set}" ]; then
+  TARGET_DIR="${GRIMSHOT_DEFAULT_DIR:-$GRIM_DEFAULT_DIR}"
+  TARGET_DIR="${TARGET_DIR:-${XDG_SCREENSHOTS_DIR:-$XDG_PICTURES_DIR}}"
+  if [ -z "$TARGET_DIR" ]; then
+    # Ideally, we would use the xdg-user-dir command, but it can't distinguish
+    # between default values and missing values for the non-standard
+    # XDG_SCREENSHOTS_DIR.
     test -f "${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs" &&
       . "${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"
+    TARGET_DIR="${XDG_SCREENSHOTS_DIR:-$XDG_PICTURES_DIR}"
   fi
-
-  echo "${XDG_SCREENSHOTS_DIR:-${XDG_PICTURES_DIR:-$HOME}}"
+  # If nothing was available, use the current directory
+  echo "${TARGET_DIR:-.}"
 }
 
 parseArgs() {
